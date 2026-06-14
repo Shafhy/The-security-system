@@ -1,0 +1,9 @@
+The Microcontroller that we will use:
+1-ESP-32cam for streaming videos
+2- Two ESP32-UNO one for camera ad other for Arduino code
+3- Buzzer tone for caution 
+4-Led microcontroller to display the data
+
+
+
+
