@@ -4,7 +4,7 @@ import time
 import os
 import face_recognition
 from ultralytics import YOLO
-SERIAL_PORT = "/dev/ttyUSB0"  
+SERIAL_PORT = "/dev/ttyS4"  
 BAUD_RATE = 115200
 ser = serial.Serial(SERIAL_PORT, BAUD_RATE)
 time.sleep(2)
@@ -12,8 +12,8 @@ model = YOLO("yolov8n.pt")
 known_encodings = []
 known_names = []
 
-for person in os.listdir("authorized_faces"):
-    folder = os.path.join("authorized_faces", person)
+for person in os.listdir("authorized_faces.jpg"):
+    folder = os.path.join("authorized_faces.jpg", person)
     for image_name in os.listdir(folder):
         image_path = os.path.join(folder, image_name)
         image = face_recognition.load_image_file(image_path)
@@ -33,27 +33,23 @@ while True:
     if not ret:
         print("Failed to receive frame")
         break
-
-    results = model(frame, verbose=False)
-
+        results = model(frame, verbose=False)
     person_detected = False
-        for result in results:
+    for result in results:
         for box in result.boxes:
             cls_id = int(box.cls[0])
             conf = float(box.conf[0])
             class_name = model.names[cls_id]
             x1, y1, x2, y2 = map(int, box.xyxy[0])
-
             cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 255, 0), 2)
             label = f"{class_name} {conf:.2f}"
             cv2.putText(frame, label, (x1, y1 - 10),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 2)
-
             if class_name == "person":
                 person_detected = True
-
-      if person_detected:
+    if person_detected:
         rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+
         face_locations = face_recognition.face_locations(rgb_frame)
         face_encodings = face_recognition.face_encodings(rgb_frame, face_locations)
 
